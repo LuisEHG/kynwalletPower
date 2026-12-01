@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -41,3 +41,6 @@
   nombra como comportamiento visible para el usuario, no como detalle técnico.
 - El MCP de Figma no tuvo acceso al archivo (falta permiso); la spec se basó en la imagen del
   frame `04 · Registro` incluida en el laboratorio.
+- Clarify (2026-12-01): resueltos los 2 marcadores. Correo duplicado → mensaje específico
+  (FR-012a, US1-9). Cuenta creada → disponible para iniciar sesión sin recargar (FR-012, US1-8).
+  No quedan marcadores [NEEDS CLARIFICATION].

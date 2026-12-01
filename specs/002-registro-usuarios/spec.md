@@ -29,6 +29,19 @@ sesión").
 **Documentos relacionados**: [001-login-billetera](../001-login-billetera/spec.md) (pantalla de
 inicio de sesión a la que se redirige y cuyas reglas de correo y contraseña se reutilizan).
 
+## Clarifications
+
+### Session 2026-12-01
+
+- Q: Si el correo ingresado ya pertenece a una cuenta, ¿se informa de forma específica o con un
+  mensaje genérico? → A: Mensaje específico "Ya existe una cuenta con este correo" junto al campo
+  de correo. Es el comportamiento esperado en un registro; la privacidad del inicio de sesión
+  (mensaje genérico, 001 FR-010) no se ve afectada.
+- Q: ¿La cuenta creada debe poder usarse para iniciar sesión? → A: Sí. La cuenta queda disponible
+  para el inicio de sesión mientras la página siga abierta (sin recargar); al recargar se pierde,
+  porque no hay persistencia. Las cuentas de demostración existentes y las registradas forman un
+  único conjunto de cuentas, contra el que también se comprueba el correo duplicado.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Crear una cuenta con datos válidos (Priority: P1)
@@ -66,6 +79,14 @@ sesión con el mensaje de éxito.
 7. **Given** cualquier resultado del registro (éxito o error), **When** se revisan la dirección
    (URL), los mensajes en pantalla y los registros de diagnóstico, **Then** la contraseña no
    aparece en ninguno de ellos.
+8. **Given** una cuenta recién creada y la página sin recargar, **When** el usuario inicia sesión
+   con ese correo y esa contraseña, **Then** accede y ve la bienvenida con el nombre completo que
+   registró.
+9. **Given** un correo que ya pertenece a una cuenta (de demostración o registrada en la sesión),
+   incluso escrito con otras mayúsculas o con espacios periféricos, **When** el usuario envía el
+   formulario con el resto de datos válidos, **Then** no se crea la cuenta, se muestra "Ya existe
+   una cuenta con este correo" junto al campo de correo, el foco va a ese campo, se conservan
+   los demás datos y los campos de contraseña y confirmación se vacían.
 
 ---
 
@@ -205,9 +226,10 @@ verifica que se muestra; se vuelve a activar y se oculta. Igual para la confirma
 ### Edge Cases
 
 - El usuario presiona "Crear cuenta" varias veces seguidas: solo se procesa un envío.
-- El correo ya pertenece a una cuenta existente: [NEEDS CLARIFICATION: ¿se informa "Ya existe una
-  cuenta con este correo" junto al campo, o se muestra un mensaje genérico que no revele si el
-  correo está registrado?]
+- El correo ya pertenece a una cuenta existente: se muestra "Ya existe una cuenta con este
+  correo" junto al campo de correo (ver Clarifications, US1-9).
+- El usuario recarga la página después de registrarse: la cuenta creada deja de existir y ya no
+  permite iniciar sesión (no hay persistencia).
 - El nombre tiene espacios al inicio o al final: se ignoran; los espacios internos se conservan.
 - El nombre contiene tildes, ñ, apóstrofos o guiones (por ejemplo, "María José Peña-O'Neill"):
   se acepta.
@@ -255,9 +277,12 @@ verifica que se muestra; se vuelve a activar y se oculta. Igual para la confirma
 - **FR-011**: Tras crear la cuenta, el sistema DEBE llevar al usuario a la pantalla de inicio de
   sesión (`/login`) y mostrar allí el mensaje de éxito "Tu cuenta fue creada. Inicia sesión para
   continuar.", anunciado por tecnologías de asistencia.
-- **FR-012**: [NEEDS CLARIFICATION: ¿la cuenta creada debe poder usarse para iniciar sesión
-  mientras la página siga abierta, o el registro solo se simula y la cuenta no queda disponible
-  para el inicio de sesión?]
+- **FR-012**: La cuenta creada DEBE quedar disponible para iniciar sesión mientras la página siga
+  abierta, en el mismo conjunto que las cuentas de demostración; NO DEBE conservarse al recargar
+  ni guardarse en el almacenamiento del navegador.
+- **FR-012a**: El sistema NO DEBE crear una cuenta con un correo que ya pertenezca a otra cuenta
+  (comparado sin distinguir mayúsculas y sin espacios periféricos); en ese caso DEBE mostrar "Ya
+  existe una cuenta con este correo" junto al campo de correo.
 - **FR-013**: Los botones "Google" y "Apple" y el enlace "términos y condiciones" DEBEN mostrarse
   según el diseño y, al activarse, informar "Próximamente" sin perder los datos ingresados.
 - **FR-014**: El texto "¿Ya tienes cuenta? Inicia sesión" DEBE llevar a la pantalla de inicio de
